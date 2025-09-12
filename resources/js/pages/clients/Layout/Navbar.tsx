@@ -1,32 +1,35 @@
 import { Link, usePage } from '@inertiajs/react';
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FiGlobe, FiMenu, FiSearch, FiUser } from 'react-icons/fi';
 
 function Navbar() {
+    const { t, i18n } = useTranslation();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [selectedLanguage, setSelectedLanguage] = useState('English');
     const page = usePage();
     console.log(page);
     const currentUrl = page.url || page.props.url || window.location.pathname;
     const navItems = [
         {
-            name: 'Home',
+            name: t('home'),
             link: '/',
         },
         {
-            name: 'About Us',
-        },
-        {
-            name: 'Services',
+            name: t('services'),
             link: '/services',
         },
         {
-            name: 'Contact',
+            name: t('about'),
+            link: '/about',
         },
     ];
-    const languages = ['English', 'Español', 'Français'];
+    const languages = [
+        { code: 'en', name: t('english') },
+        { code: 'fr', name: t('french') },
+    ];
     const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        setSelectedLanguage(e.target.value);
+        const selectedLang = e.target.value;
+        i18n.changeLanguage(selectedLang);
     };
     return (
         <nav className="fixed top-0 z-50 w-full bg-[#1A3A6C] px-6 py-4 text-white">
@@ -55,13 +58,13 @@ function Navbar() {
                 <div className="flex items-center space-x-4">
                     <div className="relative">
                         <select
-                            value={selectedLanguage}
-                            onChange={(e) => setSelectedLanguage(e.target.value)}
+                            value={i18n.language}
+                            onChange={handleLanguageChange}
                             className="cursor-pointer appearance-none rounded-md border border-white bg-transparent px-3 py-1"
                         >
                             {languages.map((lang) => (
-                                <option key={lang} value={lang} className="text-black">
-                                    {lang}
+                                <option key={lang.code} value={lang.code} className="text-black">
+                                    {lang.name}
                                 </option>
                             ))}
                         </select>
@@ -72,10 +75,14 @@ function Navbar() {
                         <FiSearch className="h-5 w-5" />
                     </button>
 
-                    <button className="hover:bg-opacity-90 hidden items-center space-x-2 rounded-md bg-[#2C5EA0] px-4 py-2 transition-colors duration-200 md:flex">
-                        <FiUser className="h-5 w-5" />
-                        <span>Login</span>
-                    </button>
+                    <div className="hidden items-center space-x-2 md:flex">
+                        <Link href="/login" className="hover:bg-opacity-90 rounded-md px-4 py-2 transition-colors duration-200 hover:bg-[#2C5EA0]">
+                            {t('login')}
+                        </Link>
+                        <Link href="/register" className="hover:bg-opacity-90 rounded-md bg-[#2C5EA0] px-4 py-2 transition-colors duration-200">
+                            {t('register')}
+                        </Link>
+                    </div>
 
                     <button className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
                         <FiMenu className="h-6 w-6" />
@@ -94,10 +101,21 @@ function Navbar() {
                             {item.name}
                         </Link>
                     ))}
-                    <button className="hover:bg-opacity-90 flex w-full items-center space-x-2 rounded-md bg-[#2C5EA0] px-4 py-2 transition-colors duration-200">
-                        <FiUser className="h-5 w-5" />
-                        <span>Login</span>
-                    </button>
+                    <div className="flex w-full flex-col space-y-2">
+                        <Link
+                            href="/login"
+                            className="hover:bg-opacity-90 flex w-full items-center justify-center space-x-2 rounded-md px-4 py-2 transition-colors duration-200 hover:bg-[#2C5EA0]"
+                        >
+                            <FiUser className="h-5 w-5" />
+                            <span>{t('login')}</span>
+                        </Link>
+                        <Link
+                            href="/register"
+                            className="hover:bg-opacity-90 flex w-full items-center justify-center space-x-2 rounded-md bg-[#2C5EA0] px-4 py-2 transition-colors duration-200"
+                        >
+                            <span>{t('register')}</span>
+                        </Link>
+                    </div>
                 </div>
             )}
         </nav>

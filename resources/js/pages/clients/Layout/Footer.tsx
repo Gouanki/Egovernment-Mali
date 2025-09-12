@@ -1,91 +1,94 @@
+import { useTranslation } from 'react-i18next';
+
 function Footer() {
+    const { t } = useTranslation();
     return (
         <footer className="bg-[#1A3A6C] py-16 text-white">
             <div className="mx-auto max-w-7xl px-6">
                 <div className="grid grid-cols-2 gap-12 md:grid-cols-4">
                     <div>
-                        <h3 className="mb-4 text-xl font-semibold">About</h3>
+                        <h3 className="mb-4 text-xl font-semibold">{t('about')}</h3>
                         <ul className="space-y-2">
                             <li>
                                 <a href="#" className="hover:text-[#E0E4E8]">
-                                    About Us
+                                    {t('about')}
                                 </a>
                             </li>
                             <li>
                                 <a href="#" className="hover:text-[#E0E4E8]">
-                                    Leadership
+                                    {t('leadership')}
                                 </a>
                             </li>
                             <li>
                                 <a href="#" className="hover:text-[#E0E4E8]">
-                                    Careers
+                                    {t('careers')}
                                 </a>
                             </li>
                         </ul>
                     </div>
                     <div>
-                        <h3 className="mb-4 text-xl font-semibold">Services</h3>
+                        <h3 className="mb-4 text-xl font-semibold">{t('services')}</h3>
                         <ul className="space-y-2">
                             <li>
                                 <a href="#" className="hover:text-[#E0E4E8]">
-                                    All Services
+                                    {t('all_services')}
                                 </a>
                             </li>
                             <li>
                                 <a href="#" className="hover:text-[#E0E4E8]">
-                                    Digital ID
+                                    {t('digital_id')}
                                 </a>
                             </li>
                             <li>
                                 <a href="#" className="hover:text-[#E0E4E8]">
-                                    Healthcare
+                                    {t('healthcare')}
                                 </a>
                             </li>
                         </ul>
                     </div>
                     <div>
-                        <h3 className="mb-4 text-xl font-semibold">Support</h3>
+                        <h3 className="mb-4 text-xl font-semibold">{t('support')}</h3>
                         <ul className="space-y-2">
                             <li>
                                 <a href="#" className="hover:text-[#E0E4E8]">
-                                    Help Center
+                                    {t('help_center')}
                                 </a>
                             </li>
                             <li>
                                 <a href="#" className="hover:text-[#E0E4E8]">
-                                    Contact Us
+                                    {t('contact_us')}
                                 </a>
                             </li>
                             <li>
                                 <a href="#" className="hover:text-[#E0E4E8]">
-                                    FAQs
+                                    {t('faqs')}
                                 </a>
                             </li>
                         </ul>
                     </div>
                     <div>
-                        <h3 className="mb-4 text-xl font-semibold">Connect</h3>
+                        <h3 className="mb-4 text-xl font-semibold">{t('connect')}</h3>
                         <ul className="space-y-2">
                             <li>
                                 <a href="#" className="hover:text-[#E0E4E8]">
-                                    Twitter
+                                    {t('twitter')}
                                 </a>
                             </li>
                             <li>
                                 <a href="#" className="hover:text-[#E0E4E8]">
-                                    Facebook
+                                    {t('facebook')}
                                 </a>
                             </li>
                             <li>
                                 <a href="#" className="hover:text-[#E0E4E8]">
-                                    LinkedIn
+                                    {t('linkedin')}
                                 </a>
                             </li>
                         </ul>
                     </div>
                 </div>
                 <div className="mt-12 border-t border-white/20 pt-8 text-center">
-                    <p>© 2024 Government Portal. All rights reserved.</p>
+                    <p>{t('copyright')}</p>
                 </div>
             </div>
         </footer>

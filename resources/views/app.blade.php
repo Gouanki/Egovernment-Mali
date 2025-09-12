@@ -30,12 +30,11 @@
             }
         </style>
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <title inertia>{{ env('APP_NAME', 'Laravel') }}</title>
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
         {{-- favicon --}}
         <link rel="icon" type="image/png" href={{ asset('clients/images/logo.png') }} sizes="any">
-
         @routes
         @viteReactRefresh
         @vite(['resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
@@ -43,5 +42,6 @@
     </head>
     <body class="font-sans antialiased">
         @inertia
+
     </body>
 </html>

@@ -18,7 +18,7 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(Request $request): Response
     {
-        return Inertia::render('auth/login', [
+    return Inertia::render('auth/Login', [
             'canResetPassword' => Route::has('password.request'),
             'status' => $request->session()->get('status'),
         ]);
@@ -27,9 +27,14 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
-        $request->authenticate();
+        /** @var \App\Http\Requests\Auth\LoginRequest $loginRequest */
+        $loginRequest = app(LoginRequest::class);
+        $loginRequest->setContainer(app())->setRedirector(app('redirect'));
+        $loginRequest->validateResolved();
+
+        $loginRequest->authenticate();
 
         $request->session()->regenerate();
 
