@@ -41,7 +41,7 @@ class ServiceFormController extends Controller
                 'label' => $fieldData['label'],
                 'type' => $fieldData['type'],
                 'options' => $fieldData['options'] ?? null,
-                'validation_rules' => null, // Can be extended later
+                'validation_rules' => null,
                 'required' => $fieldData['required'] ?? false,
                 'order' => $fieldData['order'] ?? 0,
             ]);

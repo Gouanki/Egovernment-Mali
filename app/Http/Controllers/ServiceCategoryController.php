@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Service_category;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class ServiceCategoryController extends Controller
 {
@@ -22,18 +21,9 @@ class ServiceCategoryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:service_categories,name',
             'description' => 'nullable|string',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $data = $validated;
-
-        // Handle photo upload
-        if ($request->hasFile('photo')) {
-            $photoPath = $request->file('photo')->store('service-categories', 'public');
-            $data['photo'] = $photoPath;
-        }
-
-        $category = Service_category::create($data);
+        $category = Service_category::create($validated);
 
         return redirect()->back()->with('success', 'Service category created successfully');
     }
@@ -43,23 +33,9 @@ class ServiceCategoryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:service_categories,name,' . $serviceCategory->id,
             'description' => 'nullable|string',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $data = $validated;
-
-        // Handle photo upload
-        if ($request->hasFile('photo')) {
-            // Delete old photo if exists
-            if ($serviceCategory->photo && Storage::disk('public')->exists($serviceCategory->photo)) {
-                Storage::disk('public')->delete($serviceCategory->photo);
-            }
-
-            $photoPath = $request->file('photo')->store('service-categories', 'public');
-            $data['photo'] = $photoPath;
-        }
-
-        $serviceCategory->update($data);
+        $serviceCategory->update($validated);
 
         return redirect()->back()->with('success', 'Service category updated successfully');
     }
@@ -69,11 +45,6 @@ class ServiceCategoryController extends Controller
         // Check if category has services
         if ($serviceCategory->services()->count() > 0) {
             return redirect()->back()->with('error', 'Cannot delete category with existing services');
-        }
-
-        // Delete photo if exists
-        if ($serviceCategory->photo && Storage::disk('public')->exists($serviceCategory->photo)) {
-            Storage::disk('public')->delete($serviceCategory->photo);
         }
 
         $serviceCategory->delete();

@@ -1,4 +1,25 @@
-export default function HorizontalNavbar() {
+interface HorizontalNavbarProps {
+    user?: {
+        id: number;
+        name: string;
+        email: string;
+        role: string;
+        institution?: {
+            id: number;
+            name: string;
+        };
+    };
+}
+
+import { router } from '@inertiajs/react';
+
+export default function HorizontalNavbar({ user }: HorizontalNavbarProps) {
+    const handleLogout = () => {
+        if (confirm('Are you sure you want to logout?')) {
+            router.post('/logout');
+        }
+    };
+
     return (
         <header id="page-header">
             <div className="content-header">
@@ -115,31 +136,19 @@ export default function HorizontalNavbar() {
                             aria-expanded="false"
                         >
                             <i className="fa fa-user d-sm-none"></i>
-                            <span className="d-none d-sm-inline-block fw-semibold">J. Smith</span>
+                            <span className="d-none d-sm-inline-block fw-semibold">{user?.name || 'User'}</span>
                             <i className="fa fa-angle-down ms-1 opacity-50"></i>
                         </button>
                         <div className="dropdown-menu dropdown-menu-md dropdown-menu-end p-0" aria-labelledby="page-header-user-dropdown">
                             <div className="bg-body-light rounded-top px-2 py-3">
-                                <h5 className="h6 mb-0 text-center">John Smith</h5>
+                                <h5 className="h6 mb-0 text-center">{user?.name || 'User'}</h5>
+                                <div className="fs-sm text-muted">{user?.email || ''}</div>
+                                {user?.institution && <div className="fs-sm text-muted">{user.institution.name}</div>}
                             </div>
                             <div className="p-2">
-                                <a
-                                    className="dropdown-item d-flex align-items-center justify-content-between space-x-1"
-                                    href="be_pages_generic_profile.html"
-                                >
+                                <a className="dropdown-item d-flex align-items-center justify-content-between space-x-1" href="/settings/profile">
                                     <span>Profile</span>
                                     <i className="fa fa-fw fa-user opacity-25"></i>
-                                </a>
-                                <a className="dropdown-item d-flex align-items-center justify-content-between" href="be_pages_generic_inbox.html">
-                                    <span>Inbox</span>
-                                    <i className="fa fa-fw fa-envelope-open opacity-25"></i>
-                                </a>
-                                <a
-                                    className="dropdown-item d-flex align-items-center justify-content-between space-x-1"
-                                    href="be_pages_generic_invoice.html"
-                                >
-                                    <span>Invoices</span>
-                                    <i className="fa fa-fw fa-file opacity-25"></i>
                                 </a>
                                 <div className="dropdown-divider"></div>
 
@@ -154,10 +163,13 @@ export default function HorizontalNavbar() {
                                 </a>
 
                                 <div className="dropdown-divider"></div>
-                                <a className="dropdown-item d-flex align-items-center justify-content-between space-x-1" href="op_auth_signin.html">
+                                <button
+                                    className="dropdown-item d-flex align-items-center justify-content-between btn btn-link w-100 space-x-1 p-0 text-start"
+                                    onClick={handleLogout}
+                                >
                                     <span>Sign Out</span>
                                     <i className="fa fa-fw fa-sign-out-alt opacity-25"></i>
-                                </a>
+                                </button>
                             </div>
                         </div>
                     </div>

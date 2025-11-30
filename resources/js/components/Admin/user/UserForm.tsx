@@ -9,9 +9,36 @@ type UserFormProps = {
     processing: boolean;
     errors: any;
     institutions: any[];
+    isManager?: boolean;
+    isEmployeeForm?: boolean;
 };
 
-const UserForm = ({ setIsOpen, data, setData, onSubmit, editingUser, processing, errors, institutions }: UserFormProps) => {
+type UserFormData = {
+    name: string;
+    email: string;
+    phone: string;
+    role: string;
+    password: string;
+    institution_id: string;
+    date_of_birth: string;
+    gender: string;
+    national_id: string;
+    address: string;
+    is_locked: boolean;
+};
+
+const UserForm = ({
+    setIsOpen,
+    data,
+    setData,
+    onSubmit,
+    editingUser,
+    processing,
+    errors,
+    institutions,
+    isManager = false,
+    isEmployeeForm = false,
+}: UserFormProps) => {
     return (
         <>
             <div className="modal fade show" style={{ display: 'block' }} tabIndex={-1} aria-modal="true" role="dialog">
@@ -88,9 +115,10 @@ const UserForm = ({ setIsOpen, data, setData, onSubmit, editingUser, processing,
                                         onChange={(e) => setData('role', e.target.value)}
                                         required
                                     >
-                                        <option value="citizen">Citizen</option>
+                                        {!isEmployeeForm && <option value="citizen">Citizen</option>}
                                         <option value="agent">Agent</option>
                                         <option value="officer">Officer</option>
+                                        <option value="manager">Manager</option>
                                         <option value="admin">Administrator</option>
                                         <option value="super_admin">Super Administrator</option>
                                     </select>
@@ -117,13 +145,14 @@ const UserForm = ({ setIsOpen, data, setData, onSubmit, editingUser, processing,
 
                                 <div className="col-md-6">
                                     <label htmlFor="user_institution" className="form-label">
-                                        Institution
+                                        Institution {isManager && <span className="text-muted">(Auto-set for managers)</span>}
                                     </label>
                                     <select
                                         className={`form-select ${errors.institution_id ? 'is-invalid' : ''}`}
                                         id="user_institution"
                                         value={data.institution_id}
                                         onChange={(e) => setData('institution_id', e.target.value)}
+                                        disabled={isManager}
                                     >
                                         <option value="">Select Institution</option>
                                         {institutions &&
@@ -133,6 +162,9 @@ const UserForm = ({ setIsOpen, data, setData, onSubmit, editingUser, processing,
                                                 </option>
                                             ))}
                                     </select>
+                                    {isManager && (
+                                        <div className="form-text text-muted">Managers can only create users within their own institution.</div>
+                                    )}
                                     {errors.institution_id && <div className="invalid-feedback">{errors.institution_id}</div>}
                                 </div>
 
@@ -197,6 +229,24 @@ const UserForm = ({ setIsOpen, data, setData, onSubmit, editingUser, processing,
                                     />
                                     {errors.address && <div className="invalid-feedback">{errors.address}</div>}
                                 </div>
+
+                                {/* Account Lock Status - Only for government workers */}
+                                {data.role !== 'citizen' && (
+                                    <div className="col-md-6">
+                                        <div className="form-check">
+                                            <input
+                                                className="form-check-input"
+                                                type="checkbox"
+                                                id="is_locked"
+                                                checked={data.is_locked || false}
+                                                onChange={(e) => setData('is_locked', e.target.checked)}
+                                            />
+                                            <label className="form-check-label" htmlFor="is_locked">
+                                                Account Locked (Admin can unlock)
+                                            </label>
+                                        </div>
+                                    </div>
+                                )}
 
                                 <div className="col-12 mt-3 text-end">
                                     <button type="button" className="btn btn-secondary me-2" onClick={() => setIsOpen(false)}>

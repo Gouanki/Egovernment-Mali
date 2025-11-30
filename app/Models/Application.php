@@ -19,17 +19,27 @@ class Application extends Model
         'applicant_user_id',
         'location_id',
         'institution_id',
+        'assigned_to_user_id',
         'status',
+        'processing_notes',
         'priority',
         'submitted_at',
         'completed_at',
+        'deadline_at',
         'notes',
+        'current_workflow_step_id',
+        'assigned_agent_id',
+        'current_workflow_id',
+        'step_started_at',
+        'step_deadline_at',
     ];
 
     protected $casts = [
         'submitted_at' => 'datetime',
         'completed_at' => 'datetime',
         'deadline_at' => 'datetime',
+        'step_started_at' => 'datetime',
+        'step_deadline_at' => 'datetime',
         'priority' => 'integer',
     ];
 
@@ -63,6 +73,21 @@ class Application extends Model
     public function history(): HasMany
     {
         return $this->hasMany(Application_history::class);
+    }
+
+    public function data(): HasMany
+    {
+        return $this->hasMany(Application_data::class);
+    }
+
+    public function assignedOfficer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to_user_id');
+    }
+
+    public function currentWorkflow(): BelongsTo
+    {
+        return $this->belongsTo(Workflow::class, 'current_workflow_id');
     }
 
 }

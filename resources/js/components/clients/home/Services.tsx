@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -7,6 +7,7 @@ const Services = () => {
     const { serviceCategories } = usePage().props as any;
     const [tilt, setTilt] = useState({ x: 0, y: 0 });
     const threshold = 15; // Adjust this value for tilt sensitivity
+
     const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
         const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
 
@@ -21,33 +22,26 @@ const Services = () => {
         <section className="bg-gray-50 px-6 py-20">
             <div className="mx-auto max-w-7xl">
                 <h2 className="mb-16 text-center text-4xl font-bold text-[#1A3A6C] md:text-5xl">{t('government_services')}</h2>
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-                    {serviceCategories && serviceCategories.length > 0 ? (
-                        serviceCategories.map((category: any, index: number) => (
-                            <div
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {serviceCategories?.data && serviceCategories.data.length > 0 ? (
+                        serviceCategories.data.map((category: any, index: number) => (
+                            <Link
                                 key={category.id}
-                                className="group cursor-pointer rounded-lg bg-white p-6 shadow-md transition-all duration-300 hover:bg-gradient-to-r hover:from-blue-800 hover:to-cyan-600 hover:text-white hover:shadow-lg"
+                                href="/services"
+                                className="group block rounded-lg bg-white p-6 shadow-md transition-all duration-300 hover:bg-gradient-to-r hover:from-blue-800 hover:to-cyan-600 hover:text-white hover:shadow-lg"
                                 onMouseMove={handleMove}
                                 onMouseLeave={() => setTilt({ x: 0, y: 0 })}
                                 style={{ transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}
                             >
                                 <div className="mb-4 text-4xl">
-                                    {category.photo ? (
-                                        <img
-                                            src={`/storage/${category.photo}`}
-                                            alt={category.name}
-                                            className="mx-auto h-16 w-16 rounded-lg object-cover"
-                                        />
-                                    ) : (
-                                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-lg bg-gray-200 text-2xl">📁</div>
-                                    )}
+                                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-lg bg-gray-200 text-2xl">📁</div>
                                 </div>
                                 <h3 className="mb-2 text-xl font-semibold text-[#1A3A6C] group-hover:text-white">{category.name}</h3>
                                 <p className="mb-4 text-sm text-gray-600 group-hover:text-gray-200">{category.description || t('no_description')}</p>
-                                <button className="font-medium text-[#2C5EA0] transition-colors duration-200 group-hover:text-white">
+                                <span className="font-medium text-[#2C5EA0] transition-colors duration-200 group-hover:text-white">
                                     {t('learn_more')} →
-                                </button>
-                            </div>
+                                </span>
+                            </Link>
                         ))
                     ) : (
                         <div className="col-span-full py-8 text-center">
@@ -55,6 +49,13 @@ const Services = () => {
                         </div>
                     )}
                 </div>
+
+                {/* Laravel Pagination */}
+                {serviceCategories?.links && (
+                    <div className="mt-8 flex justify-center">
+                        <div dangerouslySetInnerHTML={{ __html: serviceCategories.links }} />
+                    </div>
+                )}
             </div>
         </section>
     );

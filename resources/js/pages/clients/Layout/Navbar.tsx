@@ -1,14 +1,17 @@
 import { Link, usePage } from '@inertiajs/react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FiGlobe, FiMenu, FiSearch, FiUser } from 'react-icons/fi';
+import { FiGlobe, FiLogOut, FiMenu, FiSearch, FiUser } from 'react-icons/fi';
+import ServiceSearchModal from '../../../components/clients/ServiceSearchModal';
 
 function Navbar() {
     const { t, i18n } = useTranslation();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
     const page = usePage();
-    console.log(page);
     const currentUrl = page.url || page.props.url || window.location.pathname;
+    const { auth } = page.props as any;
+    const isAuthenticated = auth?.user;
     const navItems = [
         {
             name: t('home'),
@@ -60,28 +63,72 @@ function Navbar() {
                         <select
                             value={i18n.language}
                             onChange={handleLanguageChange}
-                            className="cursor-pointer appearance-none rounded-md border border-white bg-transparent px-3 py-1"
+                            className="cursor-pointer appearance-none rounded-lg border border-white/20 bg-white/10 px-4 py-2 pr-8 text-white backdrop-blur-sm transition-all duration-200 hover:bg-white/20 focus:ring-2 focus:ring-white/50 focus:outline-none"
                         >
                             {languages.map((lang) => (
-                                <option key={lang.code} value={lang.code} className="text-black">
+                                <option key={lang.code} value={lang.code} className="bg-white text-black">
                                     {lang.name}
                                 </option>
                             ))}
                         </select>
-                        <FiGlobe className="pointer-events-none absolute top-2 right-1" />
+                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                            <FiGlobe className="h-4 w-4 text-white/80" />
+                        </div>
                     </div>
 
-                    <button className="rounded-full p-2 transition-colors duration-200 hover:bg-[#2C5EA0]">
+                    <button
+                        onClick={() => setIsSearchModalOpen(true)}
+                        className="rounded-full p-2 transition-colors duration-200 hover:bg-[#2C5EA0]"
+                        title="Search Services"
+                    >
                         <FiSearch className="h-5 w-5" />
                     </button>
 
                     <div className="hidden items-center space-x-2 md:flex">
-                        <Link href="/login" className="hover:bg-opacity-90 rounded-md px-4 py-2 transition-colors duration-200 hover:bg-[#2C5EA0]">
-                            {t('login')}
-                        </Link>
-                        <Link href="/register" className="hover:bg-opacity-90 rounded-md bg-[#2C5EA0] px-4 py-2 transition-colors duration-200">
-                            {t('register')}
-                        </Link>
+                        {isAuthenticated ? (
+                            <>
+                                <Link
+                                    href="/client/dashboard"
+                                    className="hover:bg-opacity-90 rounded-md px-4 py-2 transition-colors duration-200 hover:bg-[#2C5EA0]"
+                                >
+                                    {t('dashboard')}
+                                </Link>
+
+                                <div className="relative">
+                                    <Link
+                                        href="/client/profile"
+                                        className="hover:bg-opacity-90 flex items-center space-x-2 rounded-md px-4 py-2 transition-colors duration-200 hover:bg-[#2C5EA0]"
+                                    >
+                                        <FiUser className="h-5 w-5" />
+                                        <span>{auth.user.name}</span>
+                                    </Link>
+                                </div>
+                                <Link
+                                    href="/logout"
+                                    method="post"
+                                    as="button"
+                                    className="hover:bg-opacity-90 flex items-center space-x-2 rounded-md px-4 py-2 transition-colors duration-200 hover:bg-[#2C5EA0]"
+                                >
+                                    <FiLogOut className="h-5 w-5" />
+                                    <span>{t('logout')}</span>
+                                </Link>
+                            </>
+                        ) : (
+                            <>
+                                <Link
+                                    href={route('login')}
+                                    className="hover:bg-opacity-90 rounded-md px-4 py-2 transition-colors duration-200 hover:bg-[#2C5EA0]"
+                                >
+                                    {t('login')}
+                                </Link>
+                                <Link
+                                    href="/register"
+                                    className="hover:bg-opacity-90 rounded-md bg-[#2C5EA0] px-4 py-2 transition-colors duration-200"
+                                >
+                                    {t('register')}
+                                </Link>
+                            </>
+                        )}
                     </div>
 
                     <button className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
@@ -103,7 +150,7 @@ function Navbar() {
                     ))}
                     <div className="flex w-full flex-col space-y-2">
                         <Link
-                            href="/login"
+                            href={route('login')}
                             className="hover:bg-opacity-90 flex w-full items-center justify-center space-x-2 rounded-md px-4 py-2 transition-colors duration-200 hover:bg-[#2C5EA0]"
                         >
                             <FiUser className="h-5 w-5" />
@@ -118,6 +165,9 @@ function Navbar() {
                     </div>
                 </div>
             )}
+
+            {/* Service Search Modal */}
+            <ServiceSearchModal isOpen={isSearchModalOpen} onClose={() => setIsSearchModalOpen(false)} />
         </nav>
     );
 }

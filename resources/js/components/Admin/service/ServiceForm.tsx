@@ -152,6 +152,71 @@ const ServiceForm = ({
                                     {errors.description && <div className="invalid-feedback">{errors.description}</div>}
                                 </div>
 
+                                {/* Service Subcategories */}
+                                <div className="col-md-12">
+                                    <label htmlFor="service_subcategories" className="form-label">
+                                        Service Subcategories (Optional)
+                                        <small className="d-block text-muted">
+                                            Enter subcategories separated by commas. Example: Personal, Company, Business
+                                        </small>
+                                    </label>
+                                    <textarea
+                                        className={`form-control ${errors.subcategories ? 'is-invalid' : ''}`}
+                                        id="service_subcategories"
+                                        rows={2}
+                                        placeholder="Personal, Company, Business"
+                                        value={
+                                            data.subcategories
+                                                ? Array.isArray(data.subcategories)
+                                                    ? data.subcategories.join(', ')
+                                                    : data.subcategories
+                                                : ''
+                                        }
+                                        onChange={(e) => setData('subcategories', e.target.value)}
+                                    ></textarea>
+                                    {errors.subcategories && <div className="invalid-feedback">{errors.subcategories}</div>}
+                                </div>
+
+                                {/* Dynamic Pricing for Subcategories */}
+                                {data.subcategories && (
+                                    <div className="col-md-12">
+                                        <label className="form-label">
+                                            Subcategory Pricing (Optional)
+                                            <small className="d-block text-muted">
+                                                Set specific prices for each subcategory. If not set, the base price will be used.
+                                            </small>
+                                        </label>
+                                        <div className="row g-2">
+                                            {Array.isArray(data.subcategories) &&
+                                                data.subcategories.map((subcategory: string, index: number) => (
+                                                    <div key={index} className="col-md-6">
+                                                        <div className="input-group">
+                                                            <span className="input-group-text">{subcategory.trim()}</span>
+                                                            <input
+                                                                type="number"
+                                                                step="0.01"
+                                                                min="0"
+                                                                className="form-control"
+                                                                placeholder="0.00"
+                                                                value={data.subcategory_pricing?.[subcategory.trim()] || ''}
+                                                                onChange={(e) => {
+                                                                    const price = parseFloat(e.target.value) || 0;
+                                                                    const currentPricing = data.subcategory_pricing || {};
+                                                                    setData('subcategory_pricing', {
+                                                                        ...currentPricing,
+                                                                        [subcategory.trim()]: price,
+                                                                    });
+                                                                }}
+                                                            />
+                                                            <span className="input-group-text">FCFA</span>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                        </div>
+                                        {errors.subcategory_pricing && <div className="text-danger mt-1">{errors.subcategory_pricing}</div>}
+                                    </div>
+                                )}
+
                                 {/* Buttons */}
                                 <div className="col-12 mt-3 text-end">
                                     <button type="button" className="btn btn-secondary me-2" onClick={() => setIsOpen(false)}>

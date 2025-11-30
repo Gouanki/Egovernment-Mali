@@ -3,7 +3,7 @@ import { Head, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { IoSearch } from 'react-icons/io5';
 import Layout from './Layout/Layout';
-import { TableHeading } from './Layout/TableHeading';
+import { LocationHeading } from './Layout/TableHeadings/LocationHeading';
 
 const Location = () => {
     const { locations, allLocations } = usePage().props as any;
@@ -124,7 +124,7 @@ const Location = () => {
             <Layout>
                 <main id="main-container">
                     <div className="content">
-                        <TableHeading />
+                        <LocationHeading />
 
                         {isOpen ? (
                             <LocationForm

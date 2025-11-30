@@ -28,6 +28,8 @@ class User extends Authenticatable
         'gender',
         'national_id',
         'institution_id',
+        'is_locked',
+        'failed_login_attempts',
     ];
 
     /**
@@ -61,6 +63,7 @@ class User extends Authenticatable
         'citizen' => 'Citizen',
         'agent' => 'Agent',
         'officer' => 'Officer',
+        'manager' => 'Manager',
         'admin' => 'Administrator',
     ];
 
@@ -97,19 +100,19 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user is manager
+     */
+    public function isManager(): bool
+    {
+        return $this->hasRole('manager');
+    }
+
+    /**
      * Check if user is citizen
      */
     public function isCitizen(): bool
     {
         return $this->hasRole('citizen');
-    }
-
-    /**
-     * Get role display name
-     */
-    public function getRoleDisplayAttribute(): string
-    {
-        return self::ROLES[$this->role] ?? 'Unknown';
     }
 
     /**
@@ -119,5 +122,58 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Institution::class);
     }
+
+    /**
+     * Get applications assigned to this user (for officers/admins)
+     */
+    public function assignedApplications()
+    {
+        return $this->hasMany(Application::class, 'assigned_to_user_id');
+    }
+
+    /**
+     * Get pending applications count for workload calculation
+     */
+    public function getPendingApplicationsCount(): int
+    {
+        return $this->assignedApplications()
+            ->whereIn('status', ['in_review', 'pending'])
+            ->count();
+    }
+
+    /**
+     * Get workload information for this user
+     */
+    public function getWorkloadInfo(): array
+    {
+        $total = $this->assignedApplications()->count();
+        $pending = $this->getPendingApplicationsCount();
+        $completed = $this->assignedApplications()->where('status', 'completed')->count();
+        $overdue = $this->assignedApplications()
+            ->whereNotNull('deadline_at')
+            ->where('deadline_at', '<', now())
+            ->whereNotIn('status', ['completed', 'cancelled'])
+            ->count();
+
+        return [
+            'total_assigned' => $total,
+            'pending' => $pending,
+            'completed' => $completed,
+            'overdue' => $overdue,
+            'completion_rate' => $total > 0 ? round(($completed / $total) * 100, 2) : 0,
+            'workload_score' => $pending + ($overdue * 2), // Overdue applications count double
+        ];
+    }
+
+    /**
+     * Check if user is available for new assignments
+     */
+    public function isAvailableForAssignment(): bool
+    {
+        return !$this->is_locked &&
+               $this->email_verified_at !== null &&
+               in_array($this->role, ['agent', 'officer', 'manager', 'admin']);
+    }
+
 
 }

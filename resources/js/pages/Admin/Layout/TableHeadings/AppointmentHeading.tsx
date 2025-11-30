@@ -1,0 +1,12 @@
+export const AppointmentHeading = () => {
+    return (
+        <div className="block-rounded block">
+            <div className="block-content block-content-full">
+                <div className="py-3 text-center">
+                    <h1 className="h3 fw-extrabold mb-1">Appointment Management</h1>
+                    <h2 className="fs-sm fw-medium mb-0 text-muted">Schedule and manage citizen appointments with government offices.</h2>
+                </div>
+            </div>
+        </div>
+    );
+};

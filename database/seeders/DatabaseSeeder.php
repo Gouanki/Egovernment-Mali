@@ -19,5 +19,10 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        // Seed comprehensive application management data
+        $this->call([
+            ApplicationSeeder::class,
+        ]);
     }
 }

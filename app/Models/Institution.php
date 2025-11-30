@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+use App\Models\Application;
+
 class Institution extends Model
 {
     protected $fillable = [
@@ -27,6 +29,14 @@ class Institution extends Model
     public function users()
     {
         return $this->hasMany(User::class);
+    }
+
+    /**
+     * Get all applications for this institution
+     */
+    public function applications()
+    {
+        return $this->hasMany(Application::class);
     }
 
     /**

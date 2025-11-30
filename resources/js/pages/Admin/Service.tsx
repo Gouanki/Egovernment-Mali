@@ -3,7 +3,7 @@ import { Head, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { IoSearch } from 'react-icons/io5';
 import Layout from './Layout/Layout';
-import { TableHeading } from './Layout/TableHeading';
+import { ServiceHeading } from './Layout/TableHeadings/ServiceHeading';
 
 const Service = () => {
     const { services, serviceCategories, institutions } = usePage().props as any;
@@ -29,6 +29,8 @@ const Service = () => {
         title: '',
         description: '',
         price: '',
+        subcategories: null,
+        subcategory_pricing: null,
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -61,6 +63,8 @@ const Service = () => {
             title: service.title,
             description: service.description || '',
             price: service.price || '',
+            subcategories: service.subcategories || null,
+            subcategory_pricing: service.subcategory_pricing || null,
         });
         setIsOpen(true);
     };
@@ -108,7 +112,7 @@ const Service = () => {
             <Layout>
                 <main id="main-container">
                     <div className="content">
-                        <TableHeading />
+                        <ServiceHeading />
 
                         {isOpen ? (
                             <ServiceForm

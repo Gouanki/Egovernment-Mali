@@ -6,7 +6,8 @@ import Layout from './Layout/Layout';
 import { TableHeading } from './Layout/TableHeading';
 
 const User = () => {
-    const { users, institutions } = usePage().props as any;
+    const { users, institutions, auth } = usePage().props as any;
+    const isManager = auth?.user?.role === 'manager';
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [editingUser, setEditingUser] = useState<any>(null);
     const [search, setSearch] = useState<string>('');
@@ -32,6 +33,7 @@ const User = () => {
         gender: '',
         national_id: '',
         address: '',
+        is_locked: false,
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -68,6 +70,7 @@ const User = () => {
             gender: user.gender || '',
             national_id: user.national_id || '',
             address: user.address || '',
+            is_locked: user.is_locked || false,
         });
         setIsOpen(true);
     };
@@ -82,6 +85,12 @@ const User = () => {
         setEditingUser(null);
         setSearch('');
         reset();
+
+        // For managers, automatically set their institution
+        if (isManager && institutions && institutions.length > 0) {
+            setData('institution_id', institutions[0].id);
+        }
+
         setIsOpen(true);
     };
     const userRoleStyle = (role: string) => {
@@ -140,6 +149,7 @@ const User = () => {
                                 processing={processing}
                                 errors={errors}
                                 institutions={institutions}
+                                isManager={isManager}
                             />
                         ) : (
                             <div className="block-rounded block">
@@ -197,12 +207,35 @@ const User = () => {
                                                             <td>{user.institution?.name || 'N/A'}</td>
                                                             <td>{user.phone || 'N/A'}</td>
                                                             <td className="text-center">
-                                                                <button className="btn btn-sm btn-primary me-1" onClick={() => handleEdit(user)}>
-                                                                    <i className="fa fa-edit"></i> Edit
-                                                                </button>
-                                                                <button className="btn btn-sm btn-danger" onClick={() => handleDelete(user)}>
-                                                                    <i className="fa fa-trash"></i> Delete
-                                                                </button>
+                                                                <div className="btn-group" role="group">
+                                                                    <button className="btn btn-sm btn-primary me-1" onClick={() => handleEdit(user)}>
+                                                                        <i className="fa fa-edit"></i> Edit
+                                                                    </button>
+
+                                                                    {/* Account Status for Government Workers */}
+                                                                    {user.role !== 'citizen' && (
+                                                                        <>
+                                                                            {user.is_locked ? (
+                                                                                <button
+                                                                                    className="btn btn-sm btn-warning me-1"
+                                                                                    onClick={() => {
+                                                                                        if (confirm('Unlock this account?')) {
+                                                                                            post(`/admin/users/${user.id}/unlock`);
+                                                                                        }
+                                                                                    }}
+                                                                                >
+                                                                                    <i className="fa fa-unlock"></i> Unlock
+                                                                                </button>
+                                                                            ) : (
+                                                                                <span className="badge bg-success me-1">Active</span>
+                                                                            )}
+                                                                        </>
+                                                                    )}
+
+                                                                    <button className="btn btn-sm btn-danger" onClick={() => handleDelete(user)}>
+                                                                        <i className="fa fa-trash"></i> Delete
+                                                                    </button>
+                                                                </div>
                                                             </td>
                                                         </tr>
                                                     ))

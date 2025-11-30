@@ -58,10 +58,71 @@ export default function Form({ service }: FormProps) {
         }
     };
 
-    const handleSubmit = () => {
-        // Handle form submission
-        console.log('Submitting form data:', formData);
-        alert('Application submitted successfully!');
+    const handleSubmit = async () => {
+        console.log('Starting application submission...');
+        console.log('Service ID:', service.id);
+        console.log('Form data:', formData);
+
+        const formDataToSend = new FormData();
+        formDataToSend.append('service_id', service.id.toString());
+
+        // Add form data
+        const formDataJson: Record<string, any> = {};
+        Object.keys(formData).forEach((fieldId) => {
+            const value = formData[fieldId];
+            if (value instanceof File) {
+                formDataToSend.append(`documents[${fieldId}]`, value);
+                console.log(`Added file for field ${fieldId}:`, value.name);
+            } else {
+                formDataJson[fieldId] = value;
+            }
+        });
+
+        const jsonString = JSON.stringify(formDataJson);
+        console.log('JSON form data:', jsonString);
+        formDataToSend.append('form_data', jsonString);
+
+        // Get CSRF token with better error handling
+        const csrfMeta = document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement;
+        const csrfToken = csrfMeta?.content;
+
+        console.log('CSRF meta element found:', !!csrfMeta);
+        console.log('CSRF token value:', csrfToken ? 'present' : 'missing');
+
+        if (!csrfToken) {
+            alert('CSRF token not found. Please refresh the page and try again.');
+            return;
+        }
+
+        try {
+            console.log('Sending request to /applications...');
+            const response = await fetch('/applications', {
+                method: 'POST',
+                body: formDataToSend,
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    Accept: 'application/json',
+                },
+            });
+
+            console.log('Response status:', response.status);
+            console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+
+            const result = await response.json();
+            console.log('Response data:', result);
+
+            if (response.ok && result.success) {
+                alert('Application submitted successfully! Application Number: ' + result.application.application_number);
+                // Redirect to client dashboard
+                window.location.href = '/client/dashboard';
+            } else {
+                console.error('Server returned error:', result.message);
+                alert('Failed to submit application: ' + (result.message || 'Unknown error'));
+            }
+        } catch (error) {
+            console.error('Network or parsing error:', error);
+            alert('An error occurred while submitting the application. Check console for details.');
+        }
     };
 
     return (

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
 
@@ -39,6 +40,15 @@ class HandleInertiaRequests extends Middleware
     {
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
+        // Log middleware access for debugging
+        if ($request->is('login')) {
+            Log::info('HandleInertiaRequests middleware accessed for login', [
+                'url' => $request->url(),
+                'route' => $request->route() ? $request->route()->getName() : 'no-route',
+                'user' => $request->user() ? $request->user()->email : 'guest',
+            ]);
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
@@ -51,6 +61,7 @@ class HandleInertiaRequests extends Middleware
                 'location' => $request->url(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'currentRoute' => $request->route() ? $request->route()->getName() : null,
         ];
     }
 }

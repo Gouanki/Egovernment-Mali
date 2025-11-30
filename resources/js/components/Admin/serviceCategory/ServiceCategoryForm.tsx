@@ -11,6 +11,10 @@ type ServiceCategoryFormProps = {
 };
 
 const ServiceCategoryForm = ({ setIsOpen, data, setData, onSubmit, editingCategory, processing, errors }: ServiceCategoryFormProps) => {
+    const handleFormSubmit = (e: React.FormEvent) => {
+        onSubmit(e);
+    };
+
     return (
         <>
             <div className="modal fade show" style={{ display: 'block' }} tabIndex={-1} aria-modal="true" role="dialog">
@@ -28,7 +32,7 @@ const ServiceCategoryForm = ({ setIsOpen, data, setData, onSubmit, editingCatego
                                 {editingCategory ? 'Update the category details below.' : 'Fill in the details below to add a new service category.'}
                             </p>
 
-                            <form className="row g-3" onSubmit={onSubmit}>
+                            <form className="row g-3" onSubmit={handleFormSubmit}>
                                 <div className="col-md-12">
                                     <label htmlFor="category_name" className="form-label">
                                         Category Name
@@ -57,28 +61,6 @@ const ServiceCategoryForm = ({ setIsOpen, data, setData, onSubmit, editingCatego
                                         onChange={(e) => setData('description', e.target.value)}
                                     ></textarea>
                                     {errors.description && <div className="invalid-feedback">{errors.description}</div>}
-                                </div>
-
-                                <div className="col-md-12">
-                                    <label htmlFor="category_photo" className="form-label">
-                                        Category Photo
-                                    </label>
-                                    <input
-                                        type="file"
-                                        className={`form-control ${errors.photo ? 'is-invalid' : ''}`}
-                                        id="category_photo"
-                                        accept="image/*"
-                                        onChange={(e) => setData('photo', e.target.files?.[0] || null)}
-                                    />
-                                    <div className="form-text">
-                                        Upload a photo for this service category (JPEG, PNG, JPG, GIF - Max 2MB)
-                                    </div>
-                                    {errors.photo && <div className="invalid-feedback">{errors.photo}</div>}
-                                    {editingCategory?.photo && (
-                                        <div className="mt-2">
-                                            <small className="text-muted">Current photo will be replaced if you upload a new one.</small>
-                                        </div>
-                                    )}
                                 </div>
 
                                 <div className="col-12 mt-3 text-end">

@@ -1,23 +1,26 @@
+import { useTranslation } from 'react-i18next';
+
 function Feature() {
+    const { t } = useTranslation();
     const features = [
         {
-            title: '24/7 Access',
-            description: 'Access government services anytime, anywhere',
+            title: t('feature_24_7_access'),
+            description: t('feature_24_7_access_desc'),
             icon: '⏰',
         },
         {
-            title: 'Secure Platform',
-            description: 'End-to-end encryption for all transactions',
+            title: t('feature_secure_platform'),
+            description: t('feature_secure_platform_desc'),
             icon: '🔒',
         },
         {
-            title: 'Quick Processing',
-            description: 'Fast-tracked application processing',
+            title: t('feature_quick_processing'),
+            description: t('feature_quick_processing_desc'),
             icon: '⚡',
         },
         {
-            title: 'Mobile Ready',
-            description: 'Access services from any device',
+            title: t('feature_mobile_ready'),
+            description: t('feature_mobile_ready_desc'),
             icon: '📱',
         },
     ];

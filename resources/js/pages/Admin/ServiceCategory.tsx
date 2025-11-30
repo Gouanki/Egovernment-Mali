@@ -3,10 +3,13 @@ import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { IoSearch } from 'react-icons/io5';
 import Layout from './Layout/Layout';
-import { TableHeading } from './Layout/TableHeading';
+import { ServiceCategoryHeading } from './Layout/TableHeadings/ServiceCategoryHeading';
 
 const ServiceCategory = () => {
     const { serviceCategories } = usePage().props as any;
+
+    console.log('ServiceCategory component mounted');
+    console.log('serviceCategories:', serviceCategories);
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [editingCategory, setEditingCategory] = useState<any>(null);
     const [search, setSearch] = useState<string>('');
@@ -31,32 +34,51 @@ const ServiceCategory = () => {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
+        console.log('handleSubmit called');
+        console.log('data:', data);
+        console.log('editingCategory:', editingCategory);
+
         const formData = new FormData();
         formData.append('name', data.name);
         formData.append('description', data.description);
 
         if (data.photo) {
             formData.append('photo', data.photo);
+            console.log('Photo added to FormData');
         }
 
         const options = {
             onSuccess: () => {
+                console.log('Update successful');
                 setIsOpen(false);
                 setEditingCategory(null);
                 reset();
             },
+            onError: (errors: any) => {
+                console.log('Update failed with errors:', errors);
+            },
         };
 
         if (editingCategory) {
-            router.put(`/admin/service-categories/${editingCategory.id}`, formData, options);
+            console.log('Making PUT request to:', `/admin/service-categories/${editingCategory.id}`);
+            // Add _method field for PUT requests with FormData
+            formData.append('_method', 'PUT');
+            router.post(`/admin/service-categories/${editingCategory.id}`, formData, options);
         } else {
+            console.log('Making POST request to: /admin/service-categories');
             router.post('/admin/service-categories', formData, options);
         }
     };
 
     const handleEdit = (category: any) => {
+        console.log('handleEdit called with category:', category);
         setEditingCategory(category);
         setData({
+            name: category.name,
+            description: category.description || '',
+            photo: null,
+        });
+        console.log('Data set for editing:', {
             name: category.name,
             description: category.description || '',
             photo: null,
@@ -105,7 +127,7 @@ const ServiceCategory = () => {
             <Layout>
                 <main id="main-container">
                     <div className="content">
-                        <TableHeading />
+                        <ServiceCategoryHeading />
 
                         {isOpen ? (
                             <ServiceCategoryForm
@@ -164,7 +186,9 @@ const ServiceCategory = () => {
                                                             <td>
                                                                 <strong>{category.name}</strong>
                                                             </td>
-                                                            <td>{category.description || 'N/A'}</td>
+                                                            <td className="w-48 max-w-xs truncate overflow-hidden whitespace-nowrap">
+                                                                {category.description || 'N/A'}
+                                                            </td>
                                                             <td>{category.services_count || 0}</td>
                                                             <td>
                                                                 <button className="btn btn-sm btn-primary me-1" onClick={() => handleEdit(category)}>
